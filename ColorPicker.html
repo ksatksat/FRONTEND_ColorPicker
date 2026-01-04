@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Color Picker & Palette Generator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #f0f0f0;
+            margin: 0;
+            padding: 20px;
+            /*this seamless texture taken from here: https://architextures.org/textures*/
+            background-image: url('/img/medina-ceramic-tile-stack-618-mm-architextures.jpg');
+            background-repeat: repeat;
+            background-position: center center;
+            background-attachment: fixed; /* ================= keep texture fixed */
+        }
+
+        h1 {
+            margin-bottom: 20px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .controls input[type="text"] {
+            width: 100px;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        .controls button {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            background: #3498db;
+            color: #fff;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .controls button:hover {
+            background: #2980b9;
+        }
+
+        .palette {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            max-width: 600px;
+        }
+        /*swatch - образец - образец ткани*/
+        .swatch {
+            width: 100px;
+            height: 100px;
+            border-radius: 4px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            color: #fff;
+            font-weight: bold;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .swatch span {
+            background: rgba(0, 0, 0, 0.5);
+            width: 100%;
+            text-align: center;
+            padding: 4px 0;
+        }
+        .background_panel{
+            padding: 50px 100px;
+            background-color: #fff;
+            border-radius: 10px;
+            /*align elements inside that div to the center horizontally*/
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 5px 5px 20px rgba(0, 0, 0, 0.5);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="background_panel">
+        <h1>Color Picker & Palette Generator</h1>
+        <div class="controls">
+            <input type="color" id="colorInput" value="#3498db">
+            <input type="text" id="hexInput" value="#3498db">
+            <button id="addBtn">Add to Palette</button>
+            <button id="randomBtn">Generate Random</button>
+        </div>
+        <div class="palette" id="palette"></div>
+    </div>
+    
+    <!--тег хранящий в себе жаваскрипт-->
+    <script>
+        //объявление переменных
+        const colorInput = document.getElementById('colorInput');
+        const hexInput = document.getElementById('hexInput');
+        const addBtn = document.getElementById('addBtn');
+        const randomBtn = document.getElementById('randomBtn');
+        const paletteEl = document.getElementById('palette');
+
+        // Sync color input & hex text
+        colorInput.addEventListener('input', () => {
+            hexInput.value = colorInput.value;
+        });
+        hexInput.addEventListener('change', () => {
+            let val = hexInput.value;
+            if (!val.startsWith('#')) val = '#' + val;
+            // validate hex code
+            if (/^#[0-9A-Fa-f]{6}$/.test(val)) {
+                colorInput.value = val;
+                hexInput.value = val;
+            } else {
+                alert('Invalid HEX code');
+            }
+        });
+        /* lambda */
+        // Add selected color to palette
+        addBtn.addEventListener('click', () => {
+            const hex = colorInput.value;
+            createSwatch(hex);
+        });
+
+        // Generate random palette of 5 colors
+        randomBtn.addEventListener('click', () => {
+            paletteEl.innerHTML = ''; // clear
+            for (let i = 0; i < 5; i++) {
+                const randHex = '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0');
+                createSwatch(randHex);
+            }
+        });
+
+        function createSwatch(hex) {
+            const swatch = document.createElement('div');
+            swatch.className = 'swatch';
+            swatch.style.background = hex;
+            const label = document.createElement('span');
+            label.textContent = hex;
+            swatch.appendChild(label);
+            // click to copy
+            swatch.addEventListener('click', () => {
+                navigator.clipboard.writeText(hex).then(() => {
+                    label.textContent = 'Copied!';
+                    setTimeout(() => (label.textContent = hex), 1000);
+                });
+            });
+            paletteEl.appendChild(swatch);
+        }
+    </script>
+</body>
+
+</html>
